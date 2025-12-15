@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramă Gantt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            overflow-x: auto;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            min-width: 1400px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+        
+        .gantt-chart {
+            display: flex;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .task-list {
+            width: 450px;
+            background: #f8f9fa;
+            border-right: 2px solid #ddd;
+        }
+        
+        .task-header, .task-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+        }
+        
+        .task-header {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .task-item {
+            background: white;
+            color: #333;
+            transition: background 0.2s;
+        }
+        
+        .task-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .task-item.version {
+            background: #e8eaf6;
+            font-weight: bold;
+            color: #3f51b5;
+        }
+        
+        .task-item.subtask {
+            padding-left: 30px;
+            font-size: 12px;
+        }
+        
+        .timeline {
+            flex: 1;
+            overflow-x: auto;
+        }
+        
+        .timeline-header {
+            display: flex;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .timeline-row {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            background: white;
+            transition: background 0.2s;
+        }
+        
+        .timeline-row:hover {
+            background: #f0f0f0;
+        }
+        
+        .timeline-row.version {
+            background: #e8eaf6;
+        }
+        
+        .day-cell {
+            min-width: 35px;
+            height: 42px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            padding: 4px;
+            text-align: center;
+        }
+        
+        .timeline-header .day-cell {
+            font-size: 10px;
+            line-height: 1.2;
+            flex-direction: column;
+        }
+        
+        .weekend {
+            background: #f5f5f5;
+        }
+        
+        .bar-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .bar {
+            height: 26px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            white-space: nowrap;
+        }
+        
+        .dana { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .kathrin { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .miruna { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .version-bar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        
+        .progress-badge {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: auto;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Diagramă Gantt - Expense Sharing App</h1>
+        <div class="subtitle">Perioada: 20 Octombrie - 5 Decembrie 2024</div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color dana"></div>
+                <span>Dana (Backend)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color kathrin"></div>
+                <span>Kathrin (Frontend)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color miruna"></div>
+                <span>Miruna (Backend)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color version-bar"></div>
+                <span>Versiuni</span>
+            </div>
+        </div>
+        
+        <div class="gantt-chart">
+            <div class="task-list">
+                <div class="task-header">Task</div>
+                <div id="tasks"></div>
+            </div>
+            <div class="timeline">
+                <div class="timeline-header" id="timeline-header"></div>
+                <div id="timeline-rows"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const startDate = new Date('2024-10-20');
+        const endDate = new Date('2024-12-06');
+        
+        const tasks = [
+            { name: 'Version 1.0 - Authentifizierung & Kontoerstellung', type: 'version', start: '2024-10-20', end: '2024-10-27', progress: 100 },
+            { name: 'Implementierung der Authentifizierung - Dana', type: 'dana', start: '2024-10-20', end: '2024-10-24', progress: 100 },
+            { name: 'Frontend: Login- & Registrierung - Kathrin', type: 'kathrin', start: '2024-10-22', end: '2024-10-27', progress: 100 },
+            
+            { name: 'Version 1.1 - Verwaltung persönlicher Gruppen', type: 'version', start: '2024-10-28', end: '2024-11-02', progress: 100 },
+            { name: 'Backend: CRUD für Gruppen - Dana', type: 'dana', start: '2024-10-28', end: '2024-11-03', progress: 100 },
+            { name: 'Backend: Zuordnung Benutzer/Gruppen - Miruna', type: 'miruna', start: '2024-10-28', end: '2024-11-03', progress: 100 },
+            { name: 'Frontend: Anzeige Gruppen - Kathrin', type: 'kathrin', start: '2024-10-29', end: '2024-11-03', progress: 100 },
+            
+            { name: 'Version 1.2 - Verwaltung Teilnehmer & Ausgaben', type: 'version', start: '2024-11-03', end: '2024-11-09', progress: 100 },
+            { name: 'Backend: Teilnehmer & Ausgaben - Dana', type: 'dana', start: '2024-11-04', end: '2024-11-07', progress: 100 },
+            { name: 'Backend: Verknüpfung Gruppen - Miruna', type: 'miruna', start: '2024-11-04', end: '2024-11-07', progress: 100 },
+            { name: 'Frontend: UI Teilnehmer - Kathrin', type: 'kathrin', start: '2024-11-04', end: '2024-11-10', progress: 100 },
+            
+            { name: 'Version 1.3 - Automatische Berechnung Salden', type: 'version', start: '2024-11-10', end: '2024-11-15', progress: 100 },
+            { name: 'Backend: Algorithmus Schulden - Dana', type: 'dana', start: '2024-11-10', end: '2024-11-14', progress: 100 },
+            { name: 'Backend: Optimierung & Tests - Miruna', type: 'miruna', start: '2024-11-10', end: '2024-11-14', progress: 100 },
+            { name: 'Frontend: Anzeige Salden - Kathrin', type: 'kathrin', start: '2024-11-11', end: '2024-11-14', progress: 100 },
+            
+            { name: 'Version 1.4 - Globale Währungsumrechnung', type: 'version', start: '2024-11-16', end: '2024-11-20', progress: 100 },
+            { name: 'Backend: Integration API (EZB) - Dana', type: 'dana', start: '2024-11-17', end: '2024-11-19', progress: 100 },
+            { name: 'Backend: Logik Währungsumrechnung - Miruna', type: 'miruna', start: '2024-11-17', end: '2024-11-19', progress: 100 },
+            { name: 'Frontend: Anzeige Währungen - Kathrin', type: 'kathrin', start: '2024-11-18', end: '2024-11-20', progress: 100 },
+            
+            { name: 'Version 1.5 - E-Mail-Benachrichtigungen', type: 'version', start: '2024-11-21', end: '2024-11-24', progress: 80 },
+            { name: 'Backend: Integration EmailJS - Dana', type: 'dana', start: '2024-11-21', end: '2024-11-24', progress: 80 },
+            { name: 'Backend: Automatischer Versand - Miruna', type: 'miruna', start: '2024-11-21', end: '2024-11-24', progress: 80 },
+            { name: 'Frontend: E-Mail Status - Kathrin', type: 'kathrin', start: '2024-11-21', end: '2024-11-24', progress: 80 },
+            
+            { name: 'Version 1.6 - Persönliche Daten & Verlauf', type: 'version', start: '2024-11-25', end: '2024-11-28', progress: 100 },
+            { name: 'Backend: Profilverwaltung - Dana', type: 'dana', start: '2024-11-25', end: '2024-11-27', progress: 100 },
+            { name: 'Backend: Datenschutz - Miruna', type: 'miruna', start: '2024-11-25', end: '2024-11-27', progress: 100 },
+            { name: 'Frontend: Profilbearbeitung - Kathrin', type: 'kathrin', start: '2024-11-26', end: '2024-11-28', progress: 100 },
+            
+            { name: 'Version 1.7 - Standortanzeige & Benachrichtigungen', type: 'version', start: '2024-11-29', end: '2024-12-02', progress: 100 },
+            { name: 'Backend: Standort-Einstellungen - Miruna', type: 'miruna', start: '2024-11-28', end: '2024-12-01', progress: 100 },
+            { name: 'Frontend: Kartenansicht - Kathrin', type: 'kathrin', start: '2024-11-28', end: '2024-12-02', progress: 100 },
+            
+            { name: 'Version 2.0 - QR-Code für Gruppenbeitritt', type: 'version', start: '2024-12-03', end: '2024-12-05', progress: 100 },
+            { name: 'Backend: QR-Code-Generierung - Dana', type: 'dana', start: '2024-12-03', end: '2024-12-05', progress: 100 },
+            { name: 'Backend: Scan-Logik - Miruna', type: 'miruna', start: '2024-12-03', end: '2024-12-05', progress: 100 },
+            { name: 'Frontend: QR-Code-Scan - Kathrin', type: 'kathrin', start: '2024-12-03', end: '2024-12-05', progress: 100 }
+        ];
+        
+        function getDaysDiff(start, end) {
+            return Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+        }
+        
+        function isWeekend(date) {
+            const day = date.getDay();
+            return day === 0 || day === 6;
+        }
+        
+        const totalDays = getDaysDiff(startDate, endDate);
+        const timelineHeader = document.getElementById('timeline-header');
+        
+        for (let i = 0; i <= totalDays; i++) {
+            const currentDate = new Date(startDate);
+            currentDate.setDate(startDate.getDate() + i);
+            
+            const dayCell = document.createElement('div');
+            dayCell.className = 'day-cell' + (isWeekend(currentDate) ? ' weekend' : '');
+            dayCell.innerHTML = `${currentDate.getDate()}.${currentDate.getMonth() + 1}<br>${['Du', 'Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ'][currentDate.getDay()]}`;
+            timelineHeader.appendChild(dayCell);
+        }
+        
+        const taskList = document.getElementById('tasks');
+        const timelineRows = document.getElementById('timeline-rows');
+        
+        tasks.forEach(task => {
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item' + (task.type === 'version' ? ' version' : ' subtask');
+            taskDiv.textContent = task.name;
+            taskList.appendChild(taskDiv);
+            
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'timeline-row' + (task.type === 'version' ? ' version' : '');
+            
+            const taskStart = new Date(task.start);
+            const taskEnd = new Date(task.end);
+            const startOffset = getDaysDiff(startDate, taskStart);
+            const duration = getDaysDiff(taskStart, taskEnd) + 1;
+            
+            for (let i = 0; i <= totalDays; i++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                
+                const cell = document.createElement('div');
+                cell.className = 'day-cell' + (isWeekend(currentDate) ? ' weekend' : '');
+                
+                if (i === startOffset) {
+                    cell.className += ' bar-container';
+                    const bar = document.createElement('div');
+                    bar.className = `bar ${task.type}`;
+                    bar.style.width = `${duration * 35}px`;
+                    bar.innerHTML = `${task.progress}% <span class="progress-badge">${duration}d</span>`;
+                    cell.appendChild(bar);
+                }
+                
+                rowDiv.appendChild(cell);
+            }
+            
+            timelineRows.appendChild(rowDiv);
+        });
+    </script>
+</body>
+</html>
